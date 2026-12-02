@@ -16,8 +16,16 @@ beforeEach(() => {
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 test("dates and times are local, zero-padded", () => {
-  expect(localDate(at)).toBe("2026-12-02");
-  expect(localTime(at)).toBe("09:05");
+  // UTC+14, so the local day and hour differ from UTC whatever zone the tests run in.
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone; // bun test runs in UTC without setting TZ
+  process.env.TZ = "Pacific/Kiritimati";
+  try {
+    const morning = new Date(2026, 11, 2, 9, 5); // 2026-12-01T19:05Z
+    expect(localDate(morning)).toBe("2026-12-02");
+    expect(localTime(morning)).toBe("09:05");
+  } finally {
+    process.env.TZ = zone;
+  }
 });
 
 test("a capture is one trimmed line", () => {

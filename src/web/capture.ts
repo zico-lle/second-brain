@@ -26,3 +26,12 @@ export async function saveCapture(text: string, fetchFn: typeof fetch = fetch): 
     return { ok: false, error: `Could not save: ${(err as Error).message}` };
   }
 }
+
+/** What the home screen shows: today's note, the capture box's text, and the error, if any. */
+export type Screen = { note: DailyNote | null; text: string; error: string | null };
+
+/** The screen after a save: a saved capture shows the server's note and empties the box;
+ *  a failed one shows the error and keeps the typed text. */
+export function afterSave(screen: Screen, result: SaveResult): Screen {
+  return result.ok ? { note: result.note, text: "", error: null } : { ...screen, error: result.error };
+}
